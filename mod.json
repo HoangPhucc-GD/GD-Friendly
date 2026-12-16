@@ -1,0 +1,71 @@
+{
+    "geode": "6.1.0",
+    "gd": {
+        "android": "2.2091"
+    },
+    "id": "hoangphuccgd.gd_friendly",
+    "name": "GD Friendly",
+    "version": "v1.2.0",
+    "developer": "HoangPhuccGD",
+    "description": "Smoother Geometry Dash on phones: cuts heavy effects and boosts automatically when FPS drops.",
+    "tags": [
+        "performance",
+        "offline"
+    ],
+    "links": {
+        "source": "https://github.com/Hoangphucc-GD/GD-Friendly",
+        "community": "https://discord.gg/xppM27hKrt"
+    },
+    "settings": {
+        "auto-boost": {
+            "type": "bool",
+            "name": "Auto Boost",
+            "description": "Hides particles, trails, circle waves and camera shake for the current level when FPS stays low.",
+            "default": true
+        },
+        "fps-threshold": {
+            "type": "int",
+            "name": "Auto Boost FPS",
+            "description": "Auto Boost triggers when FPS stays below this value for 3 seconds.",
+            "default": 50,
+            "min": 20,
+            "max": 120
+        },
+        "hide-glow": {
+            "type": "bool",
+            "name": "Hide Object Glow",
+            "description": "Removes the built-in glow on spikes, blocks and other objects. Re-enter the level to apply.",
+            "default": true
+        },
+        "hide-particles": {
+            "type": "bool",
+            "name": "Hide Particles",
+            "description": "Level objects create no particles and other particles are not drawn. Re-enter the level to apply.",
+            "default": true
+        },
+        "reduce-effects": {
+            "type": "bool",
+            "name": "Reduce Effects",
+            "description": "Turns off orb, pad and portal activation effects and circle waves. Re-enter the level to apply.",
+            "default": true
+        },
+        "hide-trails": {
+            "type": "bool",
+            "name": "Hide Trails",
+            "description": "Do not draw motion trails during levels.",
+            "default": false
+        },
+        "no-shake": {
+            "type": "bool",
+            "name": "No Camera Shake",
+            "description": "Disable camera shake during levels.",
+            "default": true
+        },
+        "show-fps": {
+            "type": "bool",
+            "name": "Show FPS",
+            "description": "Show an FPS counter in the top left corner.",
+            "default": true
+        }
+    }
+}
