@@ -4,6 +4,8 @@
 #include <Geode/modify/CCParticleSystemQuad.hpp>
 #include <Geode/modify/CCMotionStreak.hpp>
 #include <Geode/modify/CCCircleWave.hpp>
+#include <Geode/modify/EffectGameObject.hpp>
+#include <Geode/binding/ShaderGameObject.hpp>
 #include <chrono>
 #include "FpsMonitor.hpp"
 
@@ -18,6 +20,16 @@ static bool s_hideParticles = false;
 static bool s_hideTrails = false;
 static bool s_hideWaves = false;
 static bool s_noShake = false;
+static bool s_noShaders = false; // set only at level start, so an effect can never get stuck
+static Ref<GJGameLevel> s_forcedLdmLevel = nullptr;
+
+// Puts the player's own Low Detail choice back once the level objects exist.
+static void restoreLdm() {
+    if (s_forcedLdmLevel) {
+        s_forcedLdmLevel->m_lowDetailModeToggled = false;
+        s_forcedLdmLevel = nullptr;
+    }
+}
 
 class $modify(FriendlyPlayLayer, PlayLayer) {
     struct Fields {
@@ -29,7 +41,30 @@ class $modify(FriendlyPlayLayer, PlayLayer) {
         bool hideParticles = false;
         bool reduceEffects = false;
         int objects = 0;
+        bool hideDecoration = false;
+        int hiddenDecorations = 0;
     };
+
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
+        restoreLdm();
+        auto mod = Mod::get();
+        s_noShaders = mod->getSettingValue<bool>("disable-shaders");
+
+        // RobTop's own Low Detail Mode, only for levels whose creator added it.
+        if (level && level->m_lowDetailMode && !level->m_lowDetailModeToggled &&
+            mod->getSettingValue<bool>("auto-ldm")) {
+            level->m_lowDetailModeToggled = true;
+            s_forcedLdmLevel = level;
+            log::info("Auto LDM: Low Detail Mode enabled for this level");
+        }
+
+        if (!PlayLayer::init(level, dontCreateObjects)) {
+            restoreLdm();
+            return false;
+        }
+        log::info("Shader effects disabled: {}", bool(s_noShaders));
+        return true;
+    }
 
     // Runs for every object while the level loads. These are the same switches
     // as the editor options No Glow, No Particle and No Effects.
@@ -40,12 +75,19 @@ class $modify(FriendlyPlayLayer, PlayLayer) {
             f->hideGlow = mod->getSettingValue<bool>("hide-glow");
             f->hideParticles = mod->getSettingValue<bool>("hide-particles");
             f->reduceEffects = mod->getSettingValue<bool>("reduce-effects");
+            f->hideDecoration = mod->getSettingValue<bool>("hide-decoration");
             f->settingsLoaded = true;
         }
         if (object) {
             if (f->hideGlow) object->m_hasNoGlow = true;
             if (f->hideParticles) object->m_hasNoParticles = true;
             if (f->reduceEffects) object->m_hasNoEffects = true;
+            // Layout Mode: the editor's Hide switch, only for decoration type objects
+            // (no hitbox). They stay in the level, so groups and triggers still work.
+            if (f->hideDecoration && object->m_objectType == GameObjectType::Decoration) {
+                object->m_isHide = true;
+                f->hiddenDecorations++;
+            }
             f->objects++;
         }
         PlayLayer::addObject(object);
@@ -53,6 +95,7 @@ class $modify(FriendlyPlayLayer, PlayLayer) {
 
     void setupHasCompleted() {
         PlayLayer::setupHasCompleted();
+        restoreLdm();
 
         auto mod = Mod::get();
         auto f = m_fields.self();
@@ -75,6 +118,7 @@ class $modify(FriendlyPlayLayer, PlayLayer) {
         }
 
         log::info("Level loaded: {} objects processed", f->objects);
+        log::info("Layout Mode: {} decoration objects hidden", f->hiddenDecorations);
         log::info("Settings: glowHidden={}, particlesHidden={}, reducedEffects={}",
             f->hideGlow, f->hideParticles, f->reduceEffects);
         log::info("Settings: trailsHidden={}, noShake={}, autoBoost={}, threshold={}",
@@ -107,6 +151,7 @@ class $modify(FriendlyPlayLayer, PlayLayer) {
         auto f = m_fields.self();
         log::info("Level closed: average FPS {:.1f}, autoBoostUsed={}",
             f->monitor.averageFps(), f->monitor.boosted());
+        restoreLdm();
         PlayLayer::onQuit();
     }
 };
@@ -115,6 +160,17 @@ class $modify(GJBaseGameLayer) {
     void shakeCamera(float duration, float strength, float interval) {
         if (s_noShake && PlayLayer::get()) return;
         GJBaseGameLayer::shakeCamera(duration, strength, interval);
+    }
+};
+
+// Shader triggers only change how the screen looks.
+class $modify(EffectGameObject) {
+    void triggerObject(GJBaseGameLayer* layer, int uniqueID, std::vector<int> const* remapKeys) {
+        if (s_noShaders && PlayLayer::get() &&
+            typeinfo_cast<ShaderGameObject*>(static_cast<EffectGameObject*>(this))) {
+            return;
+        }
+        EffectGameObject::triggerObject(layer, uniqueID, remapKeys);
     }
 };
 

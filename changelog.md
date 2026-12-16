@@ -1,3 +1,12 @@
+# v1.4.0
+- New: Disable Shaders
+- New: Auto Low Detail for levels that offer it
+- Logs report both
+
+# v1.3.0
+- New: Layout Mode hides decoration objects, hitboxes and triggers are unchanged
+- Log reports how many decoration objects were hidden
+
 # v1.2.0
 - Hide Particles now stops level objects from creating particles, not only drawing them
 - New: Reduce Effects (activation effects and circle waves)

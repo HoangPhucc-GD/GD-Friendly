@@ -5,7 +5,7 @@
     },
     "id": "hoangphuccgd.gd_friendly",
     "name": "GD Friendly",
-    "version": "v1.2.0",
+    "version": "v1.4.0",
     "developer": "HoangPhuccGD",
     "description": "Smoother Geometry Dash on phones: cuts heavy effects and boosts automatically when FPS drops.",
     "tags": [
@@ -30,6 +30,24 @@
             "default": 50,
             "min": 20,
             "max": 120
+        },
+        "disable-shaders": {
+            "type": "bool",
+            "name": "Disable Shaders",
+            "description": "Skips shader effects such as blur, glitch and pixelate. Re-enter the level to apply.",
+            "default": true
+        },
+        "auto-ldm": {
+            "type": "bool",
+            "name": "Auto Low Detail",
+            "description": "Turns on the game's own Low Detail Mode for levels that offer it. Your level setting is restored after loading.",
+            "default": true
+        },
+        "hide-decoration": {
+            "type": "bool",
+            "name": "Layout Mode",
+            "description": "Hides decoration and draws only gameplay objects. Some levels build blocks from decoration and may look incomplete. Re-enter the level to apply.",
+            "default": false
         },
         "hide-glow": {
             "type": "bool",
